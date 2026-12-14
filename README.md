@@ -33,7 +33,7 @@ Build an AI agent that customizes your professional bio for specific sales oppor
 
 **Why this lab first?** Your first agent should solve a real annoyance, not aim to revolutionize an industry.
 
-[Launch Lab →](https://landtiser.com/lab/bio-customizer.html) | [Read the story](https://landtiser.com/bio-customizer-agent)
+[Launch Lab →](https://landtiser.com/lab/bio-customizer/index.html) | [Read the story](https://landtiser.com/bio-customizer-agent)
 
 ---
 
@@ -47,7 +47,35 @@ Configure Outlook's AI prioritization to actually work for you. You'll set up cu
 
 **Why this lab?** Lab #1 was about building an agent. This one is about using AI that's already in your tools. Both skills matter—and they're completely different muscles.
 
-[Launch Lab →](https://landtiser.com/lab/copilot-prioritize.html) | [Read the story](https://landtiser.com/copilot-prioritize-lab)
+[Launch Lab →](https://landtiser.com/lab/copilot-prioritize/index.html) | [Read the story](https://landtiser.com/copilot-prioritize-lab)
+
+---
+
+### Lab #3: Clean Up Messy Data with 'Edit in Copilot'
+
+**Duration:** 45 minutes  
+**Difficulty:** Intermediate  
+**Platform:** Microsoft Excel (Copilot license required)
+
+Fix a deliberately wrecked spreadsheet with Edit with Copilot, one problem at a time: merged title rows, three competing date formats, 19 spellings of 5 categories, amounts stored as text, hidden duplicates and a hand-typed total that's off by more than $15,000. Then do it all again on a fresh copy in a single prompt. The practice file is in the lab folder.
+
+**Why this lab?** Labs #1 and #2 taught a tool. This one builds a skill: looking at messy data, diagnosing the problems and writing prompts that fix them.
+
+[Launch Lab →](https://landtiser.com/lab/edit-in-excel/index.html) | [Read the story](https://landtiser.com/copilot-excel-clean-data-lab)
+
+---
+
+### Lab #4: Run Your Own Copilot Check-In
+
+**Duration:** 30 minutes  
+**Difficulty:** Beginner (useful at any skill level)  
+**Platform:** Microsoft 365 Copilot Chat or Cowork (Copilot license required)
+
+Ask Copilot to read your last 30 days of work and suggest ten new ways to use it, then ask whether one of those processes would work better as an agent or a skill. The second half builds a five-layer prompt (goal, options, ranking, personas, final pass) one message at a time, then sends all five layers in one prompt.
+
+**Why this lab?** It's the hands-on version of "One Agent, Thousands of Playbooks," my December 2026 Cloud Champion session. You can't learn every job you support, but the person in the seat can bring the context. Hand it to your users, or run it on yourself every month and compare the lists.
+
+[Launch Lab →](https://landtiser.com/lab/copilot-check-in/index.html) | [Read the story](https://landtiser.com/copilot-check-in-lab)
 
 ---
 

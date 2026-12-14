@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Run Your Own Copilot Check-In | Chris Landtiser</title>
+    <style>
+        :root {
+            /* Color Palette */
+            --voyager-blue: #003366;
+            --voyager-blue-light: #004080;
+            --voyager-teal: #008080;
+            --voyager-gold: #B8860B;
+            --voyager-silver: #C0C0C0;
+            --voyager-purple: #663399;
+            --neutral-dark: #333333;
+            --neutral-medium: #666666;
+            --neutral-light: #F5F5F5;
+            --white: #FFFFFF;
+            
+            /* Functional Tokens */
+            --text-primary: var(--neutral-dark);
+            --text-secondary: var(--neutral-medium);
+            --bg-page: var(--neutral-light);
+            --bg-card: var(--white);
+            --accent-primary: var(--voyager-blue);
+            --accent-secondary: var(--voyager-teal);
+            --highlight: var(--voyager-gold);
+            
+            /* Spacing Scale */
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+            --space-3xl: 4rem;
+            
+            /* Typography */
+            --font-family: 'Segoe UI', system-ui, sans-serif;
+            --font-size-sm: 0.875rem;
+            --font-size-base: 1rem;
+            --font-size-lg: 1.125rem;
+            --font-size-xl: 1.25rem;
+            --font-size-2xl: 1.5rem;
+            --font-size-3xl: 1.75rem;
+            --font-size-4xl: 2.25rem;
+            
+            /* Effects */
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+            --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font-family);
+            font-size: var(--font-size-base);
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--bg-page);
+        }
+
+        /* HEADER */
+        .lab-header {
+            background: linear-gradient(135deg, var(--voyager-blue) 0%, var(--voyager-blue-light) 100%);
+            color: var(--white);
+            padding: var(--space-3xl) var(--space-xl);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lab-header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(255,255,255,0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0,128,128,0.15) 0%, transparent 40%);
+            pointer-events: none;
+        }
+
+        .header-content {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-sm);
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            padding: var(--space-xs) var(--space-md);
+            border-radius: 100px;
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+            margin-bottom: var(--space-lg);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .header-badge svg { width: 16px; height: 16px; }
+
+        .lab-title {
+            font-size: var(--font-size-4xl);
+            font-weight: 600;
+            margin-bottom: var(--space-md);
+            letter-spacing: -0.02em;
+        }
+
+        .lab-subtitle {
+            font-size: var(--font-size-lg);
+            opacity: 0.9;
+            max-width: 600px;
+            margin-bottom: var(--space-xl);
+        }
+
+        .lab-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-lg);
+            font-size: var(--font-size-sm);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            opacity: 0.85;
+        }
+
+        .meta-item svg { width: 18px; height: 18px; opacity: 0.7; }
+
+        /* PROGRESS TRACKER */
+        .progress-container {
+            background: var(--white);
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .progress-inner {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: var(--space-md) var(--space-xl);
+            display: flex;
+            align-items: center;
+            gap: var(--space-lg);
+        }
+
+        .back-button {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            background: none;
+            border: 1px solid var(--neutral-medium);
+            border-radius: var(--radius-sm);
+            padding: var(--space-xs) var(--space-md);
+            font-family: inherit;
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .back-button:hover {
+            background: var(--neutral-light);
+            color: var(--text-primary);
+            border-color: var(--text-primary);
+        }
+
+        .back-button svg { width: 14px; height: 14px; }
+
+        .progress-label {
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 6px;
+            background: var(--neutral-light);
+            border-radius: 100px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--voyager-blue), var(--voyager-teal));
+            border-radius: 100px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-steps {
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            color: var(--accent-primary);
+            white-space: nowrap;
+        }
+
+        /* MAIN CONTENT */
+        .lab-content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: var(--space-2xl) var(--space-xl);
+        }
+
+        /* PHASE DIVIDERS */
+        .phase-divider {
+            display: flex;
+            align-items: center;
+            gap: var(--space-lg);
+            margin: var(--space-2xl) 0 var(--space-xl);
+        }
+
+        .phase-divider::before,
+        .phase-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--voyager-silver), transparent);
+        }
+
+        .phase-label {
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            color: var(--voyager-blue);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            white-space: nowrap;
+        }
+
+        /* STEP CARDS */
+        .step-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            margin-bottom: var(--space-xl);
+            overflow: hidden;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .step-header {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-lg);
+            padding: var(--space-xl);
+            border-bottom: 1px solid var(--neutral-light);
+        }
+
+        .step-number {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--voyager-blue), var(--voyager-blue-light));
+            color: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: var(--font-size-xl);
+            font-weight: 600;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0,51,102,0.3);
+        }
+
+        .step-title-group { flex: 1; }
+
+        .step-title {
+            font-size: var(--font-size-xl);
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: var(--space-xs);
+        }
+
+        .step-time {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+        }
+
+        .step-time svg { width: 14px; height: 14px; }
+
+        .step-body { padding: var(--space-xl); }
+
+        .step-instruction {
+            font-size: var(--font-size-lg);
+            line-height: 1.7;
+            margin-bottom: var(--space-lg);
+        }
+
+        .step-instruction code {
+            background: var(--neutral-light);
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-sm);
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+            color: var(--voyager-blue);
+        }
+
+        .step-instruction strong {
+            color: var(--voyager-blue);
+            font-weight: 600;
+        }
+
+        /* PROMPT BOX */
+        .prompt-box {
+            background: #1e1e2e;
+            color: #cdd6f4;
+            border-radius: var(--radius-md);
+            padding: var(--space-lg);
+            margin: var(--space-lg) 0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: var(--font-size-sm);
+            line-height: 1.7;
+            position: relative;
+            border: 1px solid rgba(0,128,128,0.3);
+        }
+
+        .prompt-label {
+            position: absolute;
+            top: 0;
+            left: var(--space-lg);
+            transform: translateY(-50%);
+            background: var(--voyager-teal);
+            color: var(--white);
+            font-family: var(--font-family);
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 100px;
+            letter-spacing: 0.05em;
+        }
+
+        /* SCREENSHOT CONTAINER */
+        .screenshot-container {
+            background: var(--neutral-light);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            margin: var(--space-lg) 0;
+        }
+
+        .screenshot-container img {
+            width: 100%;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .screenshot-caption {
+            font-size: var(--font-size-sm);
+            color: var(--text-secondary);
+            text-align: center;
+            margin-top: var(--space-md);
+            font-style: italic;
+        }
+
+        /* CALLOUT BOXES */
+        .callout {
+            border-radius: var(--radius-md);
+            padding: var(--space-lg);
+            margin: var(--space-lg) 0;
+            display: flex;
+            gap: var(--space-md);
+        }
+
+        .callout-icon { width: 24px; height: 24px; flex-shrink: 0; }
+        .callout-content { flex: 1; }
+
+        .callout-title {
+            font-weight: 600;
+            margin-bottom: var(--space-xs);
+            font-size: var(--font-size-base);
+        }
+
+        .callout-text {
+            font-size: var(--font-size-sm);
+            line-height: 1.6;
+        }
+
+        .callout-tip {
+            background: linear-gradient(135deg, rgba(0,128,128,0.08), rgba(0,128,128,0.04));
+            border-left: 4px solid var(--voyager-teal);
+        }
+        .callout-tip .callout-icon { color: var(--voyager-teal); }
+        .callout-tip .callout-title { color: var(--voyager-teal); }
+
+        .callout-note {
+            background: linear-gradient(135deg, rgba(0,51,102,0.08), rgba(0,51,102,0.04));
+            border-left: 4px solid var(--voyager-blue);
+        }
+        .callout-note .callout-icon { color: var(--voyager-blue); }
+        .callout-note .callout-title { color: var(--voyager-blue); }
+
+        .callout-checkpoint {
+            background: linear-gradient(135deg, rgba(184,134,11,0.1), rgba(184,134,11,0.05));
+            border-left: 4px solid var(--voyager-gold);
+        }
+        .callout-checkpoint .callout-icon { color: var(--voyager-gold); }
+        .callout-checkpoint .callout-title { color: #8B6914; }
+
+        .callout-warning {
+            background: linear-gradient(135deg, rgba(102,51,153,0.08), rgba(102,51,153,0.04));
+            border-left: 4px solid var(--voyager-purple);
+        }
+        .callout-warning .callout-icon { color: var(--voyager-purple); }
+        .callout-warning .callout-title { color: var(--voyager-purple); }
+
+        /* TROUBLESHOOTING */
+        .troubleshooting { margin: var(--space-lg) 0; }
+
+        .troubleshooting-toggle {
+            background: var(--neutral-light);
+            border: none;
+            border-radius: var(--radius-md);
+            padding: var(--space-md) var(--space-lg);
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            font-family: inherit;
+            font-size: var(--font-size-base);
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+        }
+
+        .troubleshooting-toggle:hover {
+            background: #e8e8e8;
+            color: var(--text-primary);
+        }
+
+        .troubleshooting-toggle svg {
+            width: 20px;
+            height: 20px;
+            transition: transform 0.2s ease;
+        }
+
+        .troubleshooting-toggle[aria-expanded="true"] svg {
+            transform: rotate(180deg);
+        }
+
+        .troubleshooting-content {
+            display: none;
+            padding: var(--space-lg);
+            background: var(--neutral-light);
+            border-radius: 0 0 var(--radius-md) var(--radius-md);
+            margin-top: -8px;
+        }
+
+        .troubleshooting-content.open { display: block; }
+        .troubleshooting-content ul { margin-left: var(--space-lg); }
+
+        .troubleshooting-content li {
+            margin-bottom: var(--space-sm);
+            font-size: var(--font-size-sm);
+        }
+
+        /* COMPLETION SECTION */
+        .completion-section {
+            background: linear-gradient(135deg, var(--voyager-blue) 0%, var(--voyager-blue-light) 100%);
+            color: var(--white);
+            border-radius: var(--radius-lg);
+            padding: var(--space-2xl);
+            text-align: center;
+            margin-top: var(--space-2xl);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .completion-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 50% 0%, rgba(0,128,128,0.2) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .completion-icon {
+            width: 64px;
+            height: 64px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto var(--space-lg);
+        }
+
+        .completion-icon svg { width: 32px; height: 32px; }
+
+        .completion-title {
+            font-size: var(--font-size-2xl);
+            font-weight: 600;
+            margin-bottom: var(--space-md);
+        }
+
+        .completion-text {
+            font-size: var(--font-size-lg);
+            opacity: 0.9;
+            max-width: 500px;
+            margin: 0 auto var(--space-xl);
+        }
+
+        .next-steps {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: var(--space-md);
+        }
+
+        .next-step-link {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: var(--white);
+            padding: var(--space-md) var(--space-lg);
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .next-step-link:hover {
+            background: rgba(255,255,255,0.25);
+            transform: translateY(-2px);
+        }
+
+        .next-step-link svg { width: 18px; height: 18px; }
+
+        /* FOOTER */
+        .lab-footer {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: var(--space-xl);
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: var(--font-size-sm);
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-sm);
+        }
+
+        .footer-brand svg { width: 20px; height: 20px; color: var(--voyager-blue); }
+        .footer-brand span { font-weight: 600; color: var(--text-primary); }
+
+        .footer-link { color: var(--voyager-teal); text-decoration: none; }
+        .footer-link:hover { text-decoration: underline; }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .lab-header { padding: var(--space-2xl) var(--space-lg); }
+            .lab-title { font-size: var(--font-size-2xl); }
+            .lab-subtitle { font-size: var(--font-size-base); }
+            .lab-meta { gap: var(--space-md); }
+            .progress-inner { padding: var(--space-sm) var(--space-lg); }
+            .progress-label { display: none; }
+            .back-button span { display: none; }
+            .lab-content { padding: var(--space-lg); }
+            .step-header { padding: var(--space-lg); }
+            .step-number { width: 40px; height: 40px; font-size: var(--font-size-lg); }
+            .step-body { padding: var(--space-lg); }
+        }
+
+        /* PRINT */
+        @media print {
+            .progress-container { display: none; }
+            .step-card { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; }
+            .troubleshooting-content { display: block !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =============================================
+         HEADER
+         ============================================= -->
+    <header class="lab-header">
+        <div class="header-content">
+            <!-- YOUR BRAND -->
+            <div class="header-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                </svg>
+                Chris Landtiser
+            </div>
+            <h1 class="lab-title">Run Your Own Copilot Check-In</h1>
+            <p class="lab-subtitle">Use Microsoft 365 Copilot to find new ways to work from your own last 30 days, then build a five-layer prompt that goes past quick fixes to deeper insight.</p>
+            <div class="lab-meta">
+                <div class="meta-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 6v6l4 2"/>
+                    </svg>
+                    ~30 minutes
+                </div>
+                <div class="meta-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    All skill levels
+                </div>
+                <div class="meta-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                        <path d="M8 21h8"/>
+                        <path d="M12 17v4"/>
+                    </svg>
+                    Copilot Chat or Cowork
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- =============================================
+         PROGRESS TRACKER
+         ============================================= -->
+    <div class="progress-container">
+        <div class="progress-inner">
+            <!-- YOUR BRAND -->
+            <a href="https://landtiser.com" class="back-button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 12H5"/>
+                    <path d="M12 19l-7-7 7-7"/>
+                </svg>
+                <span>Leave This Lab</span>
+            </a>
+            <span class="progress-label">Your progress</span>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <span class="progress-steps" id="progressSteps">0 of 7</span>
+        </div>
+    </div>
+
+    <!-- =============================================
+         MAIN CONTENT
+         ============================================= -->
+    <main class="lab-content">
+
+        <div class="phase-divider">
+            <span class="phase-label">Phase 1: Let Copilot Bring the Context</span>
+        </div>
+
+        <!-- STEP 1: Open Copilot With Your Work Data -->
+        <article class="step-card" data-step="1">
+            <div class="step-header">
+                <div class="step-number">1</div>
+                <div class="step-title-group">
+                    <h2 class="step-title">Open Copilot With Your Work Data</h2>
+                    <div class="step-time">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 6v6l4 2"/>
+                        </svg>
+                        ~2 minutes
+                    </div>
+                </div>
+            </div>
+            <div class="step-body">
+                <p class="step-instruction">
+                    Open <strong>Microsoft 365 Copilot Chat</strong> at <code><a href="https://copilot.cloud.microsoft/home">copilot.cloud.microsoft/home</a></code>, in Teams, or in the Microsoft 365 Copilot app, and sign in with your work or school Microsoft account. Check that <strong>Work IQ</strong> shows in the top-left corner, so Copilot can draw on your work data. Leave the toggle in the message box on <strong>Chat</strong>. If your organization has <strong>Cowork</strong> turned on, it sits beside Chat, and everything in this lab works with either one.
+                </p>
+                <div class="callout callout-note">
+                    <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <path d="M14 2v6h6"/>
+                        <path d="M16 13H8"/>
+                        <path d="M16 17H8"/>
+                        <path d="M10 9H8"/>
+                    </svg>
+                    <div class="callout-content">
+                        <div class="callout-title">Note</div>
+                        <div class="callout-text">The prompts in this lab draw on your recent meetings, email, chats and files, so they need a Microsoft 365 Copilot license. Without one, Copilot can only answer from the web and the ideas will be generic.</div>
+                    </div>
+                </div>
+                <div class="callout callout-tip">
+                    <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 16v-4"/>
+                        <path d="M12 8h.01"/>
+                    </svg>
+                    <div class="callout-content">
+                        <div class="callout-title">Tip</div>
+                        <div class="callout-text">This is not JUST a beginner exercise. Experienced users miss new features and stop noticing their own habits when they are deep in flow. Treat it as regular maintenance for the way you work.</div>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <!-- STEP 2: Ask Copilot What You Are Missing -->
+        <article class="step-card" data-step="2">
+            <div class="step-header">
+                <div class="step-number">2</div>
+                <div class="step-title-group">
+                    <h2 class="step-title">Ask Copilot What You Are Missing</h2>
+                    <div class="step-time">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 6v6l4 2"/>
+                        </svg>
+                        ~5 minutes
+                    </div>
+                </div>
+            </div>
+            <div class="step-body">
+                <p class="step-instruction">
+                    Paste the prompt below and send it. Copilot looks at the work you have actually done in the last month and suggests new ways to use it for that work. Read the list and mark the two or three ideas that would save you time this week.
+                </p>
+                <div class="prompt-box">
+                    <span class="prompt-label">SAMPLE PROMPT</span>
+                    Based on my last 30 days of work, suggest 10 new ways for me to use you.
+                </div>
+                <div class="screenshot-container">
+                    <img src="step2a.jpg" alt="Microsoft 365 Copilot home with Work IQ selected at the top left and the Chat toggle on. The message box holds the prompt: Based on my last 30 days of work, suggest 10 new ways for me to use you.">
+                    <p class="screenshot-caption">Start with one plain question about your own work. Note Work IQ at the top left and Chat selected in the message box.</p>
+                </div>
+                <div class="screenshot-container">
+                    <img src="step2b.jpg" alt="Copilot answer titled Your 10 Copilot Opportunities, a table with columns for the new way to use Copilot, what it would do, and its value. The first rows are The Invisible Work Detector, The Organizational AI Gap Analyzer and The Executive Alignment Radar.">
+                    <p class="screenshot-caption">Copilot answers with a table of 10 opportunities, each with what it would do and the value it adds.</p>
+                </div>
+                <div class="callout callout-checkpoint">
+                    <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <path d="M22 4L12 14.01l-3-3"/>
+                    </svg>
+                    <div class="callout-content">
+                        <div class="callout-title">Checkpoint</div>
+                        <div class="callout-text">You should have a list of 10 ideas, with at least two that fit work you actually did in the last 30 days.</div>
+                    </div>
+                </div>
+                <div class="troubleshooting">
+                    <button class="troubleshooting-toggle" aria-expanded="false" onclick="toggleTroubleshooting(this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M6 9l6 6 6-6"/>
+                        </svg>
+                        Having trouble? Expand for common issues
+                    </button>
+                    <div class="troubleshooting-content">
+                        <ul>
+                            <li><strong>The ideas feel generic:</strong> Add "Use specific meetings, files and emails from my last 30 days" to the end of the prompt and send it again.</li>
+                            <li><strong>Copilot says it cannot see your work:</strong> Make sure <strong>Work IQ</strong> is selected in the top-left corner, you are signed in with your work or school account, and your organization has given you a Microsoft 365 Copilot license.</li>
+                            <li><strong>The list repeats features you already use:</strong> Reply with "I already do 1, 4 and 7. Replace them with ideas I have not tried."</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <!-- STEP 3: Turn One Process Into an Agent or a Skill -->
+        <article class="step-card" data-step="3">
+            <div class="step-header">
+                <div class="step-number">3</div>
+                <div class="step-title-group">
+                    <h2 class="step-title">Turn One Process Into an Agent or a Skill</h2>
+                    <div class="step-time">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 6v6l4 2"/>
+                        </svg>
+                        ~5 minutes
+                    </div>
+                </div>
+            </div>
+            <div class="step-body">
+                <p class="step-instruction">
+                    Pick one suggestion from Step 2 and work through it with Copilot as a normal conversation. When you finish, send the prompt below. Copilot looks back at what you just did, compares building it as a reusable <strong>Skill</strong> with building a <strong>Copilot Studio agent</strong>, and recommends where to start.
+                </p>
+                <div class="prompt-box">
+                    <span class="prompt-label">SAMPLE PROMPT</span>
+                    How could I make that process better as an agent or a skill?
+                </div>
+                <div class="screenshot-container">
+                    <img src="step3.jpg" alt="Copilot answer titled Agent versus Skill: I would start with a Skill, with a table comparing a Copilot Skill and a Copilot Studio Agent on analysis, consistency, running on demand, tracking changes, scheduled monitoring and complexity, followed by a recommendation to build the Skill first.">
+                    <p class="screenshot-caption">Copilot weighs a Skill against an agent and recommends a starting point.</p>
+                </div>
+                <div class="callout callout-tip">
+                    <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 16v-4"/>
+                        <path d="M12 8h.01"/>
+                    </svg>
+                    <div class="callout-content">
+                        <div class="callout-title">Tip</div>
+                        <div class="callout-text">Make this your habit: end any long Copilot conversation with this one question. It turns a single task into something you can reuse.</div>
+                    </div>
+                </div>
+                <div class="callout callout-checkpoint">
+                    <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <path d="M22 4L12 14.01l-3-3"/>
+                    </svg>
+                    <div class="callout-content">
+                        <div class="callout-title">Checkpoint</div>
+                        <div class="callout-text">You know whether to start with a Skill or an agent for this process, and why.</div>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <div class="phase-divider">
+            <span class="phase-label">Phase 2: Prompt in Layers for Deeper Insight</span>
+        </div>
+
+        <!-- STEP 4: Set a Goal and Ask for Options -->
+        <article class="step-card" data-step="4">
+            <div class="step-header">
+                <div class="step-number">4</div>
+                <div class="step-title-group">
+                    <h2 class="step-title">Set a Goal and Ask for Options</h2>
+                    <div class="step-time">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 6v6l4 2"/>
+                        </svg>
+                        ~3 minutes
+                    </div>
+                </div>
+            </div>
+            <div class="step-body">
+                <p class="step-instruction">
+                    Start a new conversation. You are going to build one prompt in five layers, sending each layer as its own message, so you can watch the answer get smarter. Start with a goal of your own and then ask for options.
+                </p>
+                <div class="prompt-box">
+                    <span class="prompt-label">SAMPLE PROMPT</span>
+                    I need more time outside of meetings.
+                </div>
+                <div class="prompt-box">
+                    <span class="prompt-label">SAMPLE PROMPT</span>
+                    Give me the top five options.
+                </div>
+                <div class="callout callout-tip">
+                    <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 16v-4"/>
+                        <path d="M12 8h.01"/>
+                    </svg>
+                    <div class="callout-content">
+                        <div class="callout-title">Tip</div>
+                        <div class="callout-text">Swap in a goal that matters to you right now, such as "I need to cut my weekly reporting time in half." The layers work the same way for any goal.</div>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <!-- STEP 5: Add Judgment and Perspective -->
+        <article class="step-card" data-step="5">
+            <div class="step-header">
+                <div class="step-number">5</div>
+                <div class="step-title-group">
+                    <h2 class="step-title">Add Judgment and Perspective</h2>
+                    <div class="step-time">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 6v6l4 2"/>
+                        </svg>
+                        ~4 minutes
+                    </div>
+                </div>
+            </div>
+            <div class="step-body">
+                <p class="step-instruction">
+                    Now push Copilot past a plain list. Ask it to validate and rank the options, then to look at them through three people who see your work differently.
+                </p>
+                <div class="prompt-box">
+                    <span class="prompt-label">SAMPLE PROMPT</span>
+                    Validate and rank them with two reasons each.
+                </div>
+                <div class="prompt-box">
+                    <span class="prompt-label">SAMPLE PROMPT</span>
+                    Consider the results from these 3 personas: my manager, a new hire on my team, and a client.
+                </div>
+                <div class="screenshot-container">
+                    <img src="step5.jpg" alt="Copilot answer titled Reclaiming Your Calendar: Validated and Ranked, with a conclusion that weighs the manager, new hire and client personas, followed by a ranked table of options with an assessment and two reasons each.">
+                    <p class="screenshot-caption">Each layer adds context. Here the personas change the ranking itself.</p>
+                </div>
+
+                <div class="callout callout-note">
+                    <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <path d="M14 2v6h6"/>
+                        <path d="M16 13H8"/>
+                        <path d="M16 17H8"/>
+                        <path d="M10 9H8"/>
+                    </svg>
+                    <div class="callout-content">
+                        <div class="callout-title">Note</div>
+                        <div class="callout-text">Your results depend on what Copilot can see. If it can't find enough of your meetings or files, it says so and ranks the options on judgment instead. That still works for practicing the layers.</div>
+                    </div>
+                </div>
+                <div class="callout callout-tip">
+                    <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M12 16v-4"/>
+                        <path d="M12 8h.01"/>
+                    </svg>
+                    <div class="callout-content">
+                        <div class="callout-title">Tip</div>
+                        <div class="callout-text">Pick personas who would disagree with each other. The more their views differ, the more the final pass has to work with.</div>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <!-- STEP 6: Run the Final Pass -->
+        <article class="step-card" data-step="6">
+            <div class="step-header">
+                <div class="step-number">6</div>
+                <div class="step-title-group">
+                    <h2 class="step-title">Run the Final Pass</h2>
+                    <div class="step-time">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 6v6l4 2"/>
+                        </svg>
+                        ~3 minutes
+                    </div>
+                </div>
+            </div>
+            <div class="step-body">
+                <p class="step-instruction">
+                    With the goal, options, ranking and personas all in the conversation, ask Copilot to go one level deeper.
+                </p>
+                <div class="prompt-box">
+                    <span class="prompt-label">SAMPLE PROMPT</span>
+                    With all this context, find solutions not apparent in the first run.
+                </div>
+                <div class="screenshot-container">
+                    <img src="step6.jpg" alt="Copilot answer titled Five solutions we missed: Stop managing meetings. Redesign why they happen. It reframes the problem and shows a new top five table of previously overlooked solutions, each with a mechanism and an estimated hours per week saved.">
+                    <p class="screenshot-caption">The final pass reframes the problem and returns a new top five that was not in the first run.</p>
+                </div>
+                <div class="callout callout-checkpoint">
+                    <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <path d="M22 4L12 14.01l-3-3"/>
+                    </svg>
+                    <div class="callout-content">
+                        <div class="callout-title">Checkpoint</div>
+                        <div class="callout-text">The final pass gives you at least one idea that was not in the first five options.</div>
+                    </div>
+                </div>
+                <div class="troubleshooting">
+                    <button class="troubleshooting-toggle" aria-expanded="false" onclick="toggleTroubleshooting(this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M6 9l6 6 6-6"/>
+                        </svg>
+                        Having trouble? Expand for common issues
+                    </button>
+                    <div class="troubleshooting-content">
+                        <ul>
+                            <li><strong>The final pass repeats earlier ideas:</strong> Reply with "What would someone outside my role suggest?" to force a new angle.</li>
+                            <li><strong>The answers get long:</strong> Add "Keep each idea to two sentences" to any layer.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <div class="phase-divider">
+            <span class="phase-label">The Full Send</span>
+        </div>
+
+        <!-- STEP 7: Put All Five Layers in One Prompt -->
+        <article class="step-card" data-step="7">
+            <div class="step-header">
+                <div class="step-number">7</div>
+                <div class="step-title-group">
+                    <h2 class="step-title">Put All Five Layers in One Prompt</h2>
+                    <div class="step-time">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 6v6l4 2"/>
+                        </svg>
+                        ~4 minutes
+                    </div>
+                </div>
+            </div>
+            <div class="step-body">
+                <p class="step-instruction">
+                    Open a fresh conversation and run the whole recipe in a single prompt with a new goal. You already know what each layer does. Now combine them.
+                </p>
+                <div class="prompt-box">
+                    <span class="prompt-label">SAMPLE PROMPT</span>
+                    My goal: [your goal]. Give me the top five options. Validate and rank them with two reasons each. Consider the results from these 3 personas: [persona 1], [persona 2], [persona 3]. With all this context, find solutions not apparent in the first run.
+                </div>
+                <div class="callout callout-checkpoint">
+                    <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <path d="M22 4L12 14.01l-3-3"/>
+                    </svg>
+                    <div class="callout-content">
+                        <div class="callout-title">Checkpoint</div>
+                        <div class="callout-text">You get a ranked list, three perspectives and at least one idea you did not expect, all from one prompt.</div>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <!-- =============================================
+             COMPLETION
+             ============================================= -->
+        <section class="completion-section">
+            <div class="completion-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <path d="M22 4L12 14.01l-3-3"/>
+                </svg>
+            </div>
+            <h2 class="completion-title">Lab Complete!</h2>
+            <p class="completion-text">You ran your own Copilot check-in, turned one process into an agent or skill idea, and built a five-layer prompt that finds answers a single question misses. Run the 30-day prompt again next month and compare the lists. One agent, thousands of playbooks, starting with yours.</p>
+            <!-- YOUR BRAND -->
+            <div class="next-steps">
+                <a href="https://landtiser.com" class="next-step-link">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                    </svg>
+                    More guides at landtiser.com
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =============================================
+         FOOTER
+         ============================================= -->
+    <!-- YOUR BRAND -->
+    <footer class="lab-footer">
+        <div class="footer-brand">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/>
+                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+            </svg>
+            <span>Chris Landtiser</span>
+        </div>
+        <p><a href="https://landtiser.com" class="footer-link">landtiser.com</a></p>
+    </footer>
+
+    <!-- =============================================
+         SCRIPTS
+         ============================================= -->
+    <script>
+        function updateProgress() {
+            const steps = document.querySelectorAll('.step-card');
+            const progressFill = document.getElementById('progressFill');
+            const progressSteps = document.getElementById('progressSteps');
+            
+            let completedSteps = 0;
+            const totalSteps = steps.length;
+            
+            steps.forEach((step, index) => {
+                const rect = step.getBoundingClientRect();
+                const stepMiddle = rect.top + rect.height / 2;
+                if (stepMiddle < window.innerHeight / 2) {
+                    completedSteps = index + 1;
+                }
+            });
+            
+            const progress = (completedSteps / totalSteps) * 100;
+            progressFill.style.width = `${progress}%`;
+            progressSteps.textContent = `${completedSteps} of ${totalSteps}`;
+        }
+
+        function toggleTroubleshooting(button) {
+            const content = button.nextElementSibling;
+            const isExpanded = button.getAttribute('aria-expanded') === 'true';
+            button.setAttribute('aria-expanded', !isExpanded);
+            content.classList.toggle('open');
+        }
+
+        window.addEventListener('scroll', updateProgress);
+        window.addEventListener('resize', updateProgress);
+        updateProgress();
+    </script>
+</body>
+</html>
